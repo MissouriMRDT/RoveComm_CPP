@@ -11,6 +11,8 @@
 
 #include "RoveCommUDP.h"
 #include "RoveCommPacket.h"
+ //marker veit
+#include <array>
 
 #if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
 typedef SOCKET socket_t;
@@ -215,12 +217,20 @@ namespace rovecomm
         // Get size of data not including the data not filled. (the null/zero data in RoveCommData)
         size_t siDataSize = ROVECOMM_PACKET_HEADER_SIZE + stPacket.GetDataSize();
 
+//#ifndef __ROVECOMM_WINDOWS_MODE__
+//#error "roveCommWindows false"
+//#endif
+//#ifdef __ROVECOMM_WINDOWS_MODE__
+//#error "roveCommWindows True"
+//#endif
 #if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
         // Setup the base UDP client address
         struct sockaddr_in saUDPClientAddr;
         memset(&saUDPClientAddr, 0, sizeof(saUDPClientAddr));
         saUDPClientAddr.sin_family = AF_INET;
-
+        
+        ssize_t siBytesSent = 0;
+        bool failed = false;
         // Send the packet to all subscribers
         for (const auto& [stSubscriberIPAddress, nSubscriberPort] : spDestinations)
         {
@@ -231,28 +241,32 @@ namespace rovecomm
             // Acquire a write lock on the socket send mutex to protect the socket, which is shared between threads, but not thread-safe.
             std::unique_lock lkSocketSendLock(m_muSocketSendMutex);
             // Send data.
-            if (sendto(m_nUDPSocket, reinterpret_cast<char*>(&spData), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr)) == -1)
+            if (sendto(m_nUDPSocket, reinterpret_cast<const char*>(stPacket.vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr)) == -1)
             {
                 // Handle and print error message.
                 perror("Failed to send data to UDP client socket subscriber.");
+                failed = true;
+            } else {
+                siBytesSent += siDataSize;
             }
             // Release the lock.
             lkSocketSendLock.unlock();
+            
         }
 
-        // Send the packet to the specified IP address and port.
-        if (stIPAddress != manifest::AddressEntry{0, 0, 0, 0} && nPort != 0)
-        {
-            saUDPClientAddr.sin_port = htons(nPort);
-            saUDPClientAddr.sin_addr.s_addr =
-                htonl(stIPAddress.FIRST_OCTET << 24 | stIPAddress.SECOND_OCTET << 16 | stIPAddress.THIRD_OCTET << 8 | stIPAddress.FOURTH_OCTET);
+        //// Send the packet to the specified IP address and port.
+        //if (stIPAddress != manifest::AddressEntry{0, 0, 0, 0} && nPort != 0)
+        //{
+        //    saUDPClientAddr.sin_port = htons(nPort);
+        //    saUDPClientAddr.sin_addr.s_addr =
+        //        htonl(stIPAddress.FIRST_OCTET << 24 | stIPAddress.SECOND_OCTET << 16 | stIPAddress.THIRD_OCTET << 8 | stIPAddress.FOURTH_OCTET);
 
-            // Acquire a write lock on the socket send mutex to protect the socket, which is shared between threads, but not thread-safe.
-            std::unique_lock lkSocketSendLock(m_muSocketSendMutex);
-            return sendto(m_nUDPSocket, reinterpret_cast<char*>(vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr));
-        }
-
-        return -1;
+        //    // Acquire a write lock on the socket send mutex to protect the socket, which is shared between threads, but not thread-safe.
+        //    std::unique_lock lkSocketSendLock(m_muSocketSendMutex);
+        //    return sendto(m_nUDPSocket, reinterpret_cast<char*>(vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr));
+        //}
+        
+        return failed ? -1 : siBytesSent;
 #else
         // Use sendmmsg to send the same packet to multiple destinations in one call.
         std::vector<sockaddr_in> vDestinations;
@@ -489,7 +503,7 @@ namespace rovecomm
         for (size_t siIter = 0; siIter < BATCH_SIZE; siIter++)
         {
             ZeroMemory(&rcContexts[siIter].overlapped, sizeof(OVERLAPPED));
-            rcContexts[siIter].wsabuf.buf = rcContexts[siIter].data.data();
+            rcContexts[siIter].wsabuf.buf = reinterpret_cast<char*>(rcContexts[siIter].data.data());
             rcContexts[siIter].wsabuf.len = rcContexts[siIter].data.size();
             int nAddrLen                  = sizeof(rcContexts[siIter].addr);
             DWORD stdFlags                = 0;

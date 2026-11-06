@@ -10,7 +10,7 @@
 
 #ifndef ROVECOMM_CONSTS_H
 #define ROVECOMM_CONSTS_H
-
+//#define __ROVECOMM_WINDOWS_MODE__ 1
 /******************************************************************************
  * @brief The RoveComm namespace contains all of the functionality for the
  *        RoveComm library. This includes the packet structure and the
