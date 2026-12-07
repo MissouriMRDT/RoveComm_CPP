@@ -7,7 +7,7 @@
  *
  * @file RoveCommManifest.h
  * @author Missouri S&T - Mars Rover Design Team
- * @date 2026-10-26
+ * @date 2026-12-07
  *
  * @copyright Copyright Mars Rover Design Team 2026 - All Rights Reserved
  ******************************************************************************/
@@ -28,7 +28,7 @@ namespace manifest
      * @brief Enumeration of Data Types to be used in RoveComm
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     enum DataTypes
     {
@@ -47,7 +47,7 @@ namespace manifest
      * @brief Allows constraining templates to only RoveComm supported types
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     template<typename T>
     concept RoveCommType =
@@ -57,7 +57,7 @@ namespace manifest
      * @brief IP Address Object for RoveComm. Default is 0.0.0.0
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     struct AddressEntry
     {
@@ -100,7 +100,7 @@ namespace manifest
      * @brief Manifest Entry Object for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     struct ManifestEntry
     {
@@ -114,7 +114,7 @@ namespace manifest
      * @brief Board ID Enumeration for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     enum class BoardID
     {
@@ -128,7 +128,7 @@ namespace manifest
         CAMERA1 = 12,
         CAMERA2 = 13,
         CAMERASERVER = 14,
-        RAMAN = 16,
+        AF = 16,
         DRONEGPS = 17,
         ROVESOSIMULATOR = 18,
     };
@@ -137,7 +137,7 @@ namespace manifest
      * @brief Board Entry Object for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     struct BoardEntry
     {
@@ -151,7 +151,7 @@ namespace manifest
      * @brief Core Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Core
     {
@@ -271,7 +271,7 @@ namespace manifest
      * @brief PMS Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace PMS
     {
@@ -322,7 +322,7 @@ namespace manifest
      * @brief Nav Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Nav
     {
@@ -355,7 +355,7 @@ namespace manifest
      * @brief SignalStack Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace SignalStack
     {
@@ -391,7 +391,7 @@ namespace manifest
      * @brief Arm Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Arm
     {
@@ -463,7 +463,7 @@ namespace manifest
      * @brief Auger Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Auger
     {
@@ -483,12 +483,14 @@ namespace manifest
             constexpr ManifestEntry AUGER{9003, 1, DataTypes::INT16_T};
             // [Enabled]
             constexpr ManifestEntry WATCHDOGOVERRIDE{9004, 1, DataTypes::UINT8_T};
-            // [White, 365, 405, 500] (brightness 0 - 255)
-            constexpr ManifestEntry LED{9005, 4, DataTypes::UINT8_T};
-            // [AFFilters, SoilTrapdoor] (0 - 180)
-            constexpr ManifestEntry AUGERSERVO{9006, 2, DataTypes::INT16_T};
+            // [Enum (LEDSTATE)] (0-2)
+            constexpr ManifestEntry LED{9005, 1, DataTypes::UINT8_T};
+            // [Servo Position] (0 - 180)
+            constexpr ManifestEntry SOILWASHSERVO{9006, 1, DataTypes::INT16_T};
+            // [Servo Position] (0 - 180)
+            constexpr ManifestEntry CHEMICALWASHSERVO{9007, 2, DataTypes::INT16_T};
             // [Pan, Tilt] (0 - 180)
-            constexpr ManifestEntry AUGERGIMBAL{9007, 2, DataTypes::INT16_T};
+            constexpr ManifestEntry AUGERGIMBAL{9008, 2, DataTypes::INT16_T};
         }
 
         // Telemetry
@@ -513,13 +515,22 @@ namespace manifest
         // Error
         namespace Errors
         {}
+        
+        // Enums
+        enum class LEDSTATE
+        {
+            OFF = 0,
+            WHITE = 1,
+            UV = 2
+        }; 
+
     }    // namespace Auger
 
     /******************************************************************************
      * @brief Autonomy Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Autonomy
     {
@@ -553,6 +564,10 @@ namespace manifest
             constexpr ManifestEntry ADDOBSTACLE{11010, 3, DataTypes::DOUBLE_T};
             // Clear queued permanent obstacles.
             constexpr ManifestEntry CLEAROBSTACLES{11011, 1, DataTypes::UINT8_T};
+            // [Motor Power] (-1.0 - 1.0)
+            constexpr ManifestEntry DRIVECLAWAXIS{11012, 1, DataTypes::FLOAT_T};
+            // [Motor Power] (-1.0 - 1.0)
+            constexpr ManifestEntry DRIVECLAWENDEFFECTOR{11013, 1, DataTypes::FLOAT_T};
         }
 
         // Telemetry
@@ -634,7 +649,7 @@ namespace manifest
      * @brief Camera1 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Camera1
     {
@@ -678,7 +693,7 @@ namespace manifest
      * @brief Camera2 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Camera2
     {
@@ -722,7 +737,7 @@ namespace manifest
      * @brief CameraServer Board IP Address, Commands, Telemetry, and Error 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace CameraServer
     {
@@ -734,22 +749,14 @@ namespace manifest
         {
             // [Camera]
             constexpr ManifestEntry TAKEPHOTO{14000, 1, DataTypes::UINT8_T};
+            // [Camera]
+            constexpr ManifestEntry TAKEPANO{14001, 1, DataTypes::UINT8_T};
             // [Camera, Action] (id, 0: Shutdown 1: Startup 2: Restart)
-            constexpr ManifestEntry TOGGLESTREAM{14001, 2, DataTypes::UINT8_T};
-            // [Camera, Brightness] (id, 0 - 255)
-            constexpr ManifestEntry ADJUSTBRIGHTNESS{14002, 2, DataTypes::UINT8_T};
-            // [Camera, Contrast] (id, 0 - 255)
-            constexpr ManifestEntry ADJUSTCONTRAST{14003, 2, DataTypes::UINT8_T};
-            // [Camera, Saturation] (id, 0 - 255)
-            constexpr ManifestEntry ADJUSTSATURATION{14004, 2, DataTypes::UINT8_T};
-            // [Camera, Hue] (id, 0 - 255)
-            constexpr ManifestEntry ADJUSTHUE{14005, 2, DataTypes::UINT8_T};
-            // [Camera, Temperature]
-            constexpr ManifestEntry SETWHITEBALANCE{14008, 2, DataTypes::UINT8_T};
-            // [Camera, BacklightContrast]
-            constexpr ManifestEntry ADJUSTBACKLIGHTCONTRAST{14009, 2, DataTypes::UINT8_T};
-            // [Camera, Exposure]
-            constexpr ManifestEntry SETEXPOSURE{14010, 2, DataTypes::INT32_T};
+            constexpr ManifestEntry TOGGLESTREAM{14002, 2, DataTypes::UINT8_T};
+            // [Arguments] (0x1f delimited, 0x00 terminated list with maximum length of 16383 characters for RPi-Camera/config.toml/ffmpeg_arguments, first byte is camera index. See RPI-Camera/config.toml for substitutions)
+            constexpr ManifestEntry SETSTREAMBINARYARGUMENTS{14011, 16384, DataTypes::CHAR};
+            // [Arguments] (0x1f delimited, 0x00 terminated list with maximum length of 16383 characters for RPi-Camera/config.toml/picture_arguments, first byte is camera index. See RPI-Camera/config.toml for substitutions)
+            constexpr ManifestEntry SETPICTUREARGUMENTS{14012, 16384, DataTypes::CHAR};
         }
 
         // Telemetry
@@ -772,12 +779,12 @@ namespace manifest
     }    // namespace CameraServer
 
     /******************************************************************************
-     * @brief Raman Board IP Address, Commands, Telemetry, and Error Packet 
+     * @brief AF Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
-    namespace Raman
+    namespace AF
     {
         // IP Address
         constexpr AddressEntry IP_ADDRESS{192, 168, 3, 105};
@@ -803,7 +810,7 @@ namespace manifest
         namespace Telemetry
         {
             // [InstrumentsAxis, TOF] (mm, mm)
-            constexpr ManifestEntry POSITION{16100, 2, DataTypes::FLOAT_T};
+            constexpr ManifestEntry POSITION{16100, 2, DataTypes::UINT16_T};
             // [InstrumentsAxis+, InstrumentsAxis-] (bitmask depressed)
             constexpr ManifestEntry LIMITSWITCH{16101, 1, DataTypes::UINT8_T};
             // Raman CCD elements 0-511
@@ -823,13 +830,13 @@ namespace manifest
         // Error
         namespace Errors
         {}
-    }    // namespace Raman
+    }    // namespace AF
 
     /******************************************************************************
      * @brief DroneGPS Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace DroneGPS
     {
@@ -855,7 +862,7 @@ namespace manifest
      * @brief RoveSoSimulator Board IP Address, Commands, Telemetry, and Error 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace RoveSoSimulator
     {
@@ -881,7 +888,7 @@ namespace manifest
      * @brief RoveComm General Information
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace General
     {
@@ -896,7 +903,7 @@ namespace manifest
      * @brief RoveComm System Information
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace System
     {
@@ -912,7 +919,7 @@ namespace manifest
      * @brief BoardEntry Map for Runtime Lookups
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     const std::vector<BoardEntry> BOARDS{
         {
@@ -1040,7 +1047,8 @@ namespace manifest
                 Auger::Commands::AUGER,
                 Auger::Commands::WATCHDOGOVERRIDE,
                 Auger::Commands::LED,
-                Auger::Commands::AUGERSERVO,
+                Auger::Commands::SOILWASHSERVO,
+                Auger::Commands::CHEMICALWASHSERVO,
                 Auger::Commands::AUGERGIMBAL,
             },
             {
@@ -1071,6 +1079,8 @@ namespace manifest
                 Autonomy::Commands::SETLOGGINGLEVELS,
                 Autonomy::Commands::ADDOBSTACLE,
                 Autonomy::Commands::CLEAROBSTACLES,
+                Autonomy::Commands::DRIVECLAWAXIS,
+                Autonomy::Commands::DRIVECLAWENDEFFECTOR,
             },
             {
                 Autonomy::Telemetry::CURRENTSTATE,
@@ -1125,14 +1135,10 @@ namespace manifest
             CameraServer::IP_ADDRESS,
             {
                 CameraServer::Commands::TAKEPHOTO,
+                CameraServer::Commands::TAKEPANO,
                 CameraServer::Commands::TOGGLESTREAM,
-                CameraServer::Commands::ADJUSTBRIGHTNESS,
-                CameraServer::Commands::ADJUSTCONTRAST,
-                CameraServer::Commands::ADJUSTSATURATION,
-                CameraServer::Commands::ADJUSTHUE,
-                CameraServer::Commands::SETWHITEBALANCE,
-                CameraServer::Commands::ADJUSTBACKLIGHTCONTRAST,
-                CameraServer::Commands::SETEXPOSURE,
+                CameraServer::Commands::SETSTREAMBINARYARGUMENTS,
+                CameraServer::Commands::SETPICTUREARGUMENTS,
             },
             {
                 CameraServer::Telemetry::AVAILABLECAMERAS,
@@ -1144,25 +1150,25 @@ namespace manifest
             },
         },
         {
-            BoardID::RAMAN,
-            Raman::IP_ADDRESS,
+            BoardID::AF,
+            AF::IP_ADDRESS,
             {
-                Raman::Commands::INSTRUMENTSAXIS,
-                Raman::Commands::LIMITSWITCHOVERRIDE,
-                Raman::Commands::CALIBRATEENCODER,
-                Raman::Commands::WATCHDOGOVERRIDE,
-                Raman::Commands::LASER,
-                Raman::Commands::REQUESTRAMANREADING,
+                AF::Commands::INSTRUMENTSAXIS,
+                AF::Commands::LIMITSWITCHOVERRIDE,
+                AF::Commands::CALIBRATEENCODER,
+                AF::Commands::WATCHDOGOVERRIDE,
+                AF::Commands::LASER,
+                AF::Commands::REQUESTRAMANREADING,
             },
             {
-                Raman::Telemetry::POSITION,
-                Raman::Telemetry::LIMITSWITCH,
-                Raman::Telemetry::RAMANREADING_PART1,
-                Raman::Telemetry::RAMANREADING_PART2,
-                Raman::Telemetry::RAMANREADING_PART3,
-                Raman::Telemetry::RAMANREADING_PART4,
-                Raman::Telemetry::RAMANREADING_PART5,
-                Raman::Telemetry::SMOCOPING,
+                AF::Telemetry::POSITION,
+                AF::Telemetry::LIMITSWITCH,
+                AF::Telemetry::RAMANREADING_PART1,
+                AF::Telemetry::RAMANREADING_PART2,
+                AF::Telemetry::RAMANREADING_PART3,
+                AF::Telemetry::RAMANREADING_PART4,
+                AF::Telemetry::RAMANREADING_PART5,
+                AF::Telemetry::SMOCOPING,
             },
             {
             },
@@ -1195,7 +1201,7 @@ namespace manifest
      * @brief RoveComm Helper Functions
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-10-26
+     * @date 2026-12-07
      ******************************************************************************/
     namespace Helpers
     {
@@ -1213,7 +1219,7 @@ namespace manifest
                 case BoardID::CAMERA1: return BOARDS[7];
                 case BoardID::CAMERA2: return BOARDS[8];
                 case BoardID::CAMERASERVER: return BOARDS[9];
-                case BoardID::RAMAN: return BOARDS[10];
+                case BoardID::AF: return BOARDS[10];
                 case BoardID::DRONEGPS: return BOARDS[11];
                 case BoardID::ROVESOSIMULATOR: return BOARDS[12];
             }
