@@ -7,7 +7,7 @@
  *
  * @file RoveCommManifest.h
  * @author Missouri S&T - Mars Rover Design Team
- * @date 2026-12-16
+ * @date 2026-12-22
  *
  * @copyright Copyright Mars Rover Design Team 2026 - All Rights Reserved
  ******************************************************************************/
@@ -28,7 +28,7 @@ namespace manifest
      * @brief Enumeration of Data Types to be used in RoveComm
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     enum DataTypes
     {
@@ -47,7 +47,7 @@ namespace manifest
      * @brief Allows constraining templates to only RoveComm supported types
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     template<typename T>
     concept RoveCommType =
@@ -57,7 +57,7 @@ namespace manifest
      * @brief IP Address Object for RoveComm. Default is 0.0.0.0
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     struct AddressEntry
     {
@@ -100,7 +100,7 @@ namespace manifest
      * @brief Manifest Entry Object for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     struct ManifestEntry
     {
@@ -114,22 +114,22 @@ namespace manifest
      * @brief Board ID Enumeration for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     enum class BoardID
     {
+        BRIDGE1 = 1,
+        BRIDGE2 = 2,
         CORE = 3,
         PMS = 4,
-        NAV = 6,
+        DRIVE = 6,
         SIGNALSTACK = 7,
         ARM = 8,
-        AUGER = 9,
+        SCIENCE = 9,
         AUTONOMY = 11,
         CAMERA1 = 12,
         CAMERA2 = 13,
         CAMERASERVER = 14,
-        AF = 16,
-        DRONEGPS = 17,
         ROVESOSIMULATOR = 18,
     };
 
@@ -137,7 +137,7 @@ namespace manifest
      * @brief Board Entry Object for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     struct BoardEntry
     {
@@ -148,10 +148,130 @@ namespace manifest
     };
 
     /******************************************************************************
+     * @brief Bridge1 Board IP Address, Commands, Telemetry, and Error Packet 
+     *
+     * @author Missouri S&T - Mars Rover Design Team
+     * @date 2026-12-22
+     ******************************************************************************/
+    namespace Bridge1
+    {
+        // IP Address
+        constexpr AddressEntry IP_ADDRESS{192, 168, 2, 111};
+
+        // Commands
+        namespace Commands
+        {
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry WATCHDOGMODE{1000, 1, DataTypes::UINT8_T};
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry DIAGNOSTICSMODE{1001, 1, DataTypes::UINT8_T};
+        }
+
+        // Telemetry
+        namespace Telemetry
+        {
+            // [Core, PMS, Drive, Arm, Science] (ping time ms)
+            constexpr ManifestEntry NODEPING{1100, 5, DataTypes::UINT8_T};
+            // [Total, Core, PMS, Drive, Arm, Science]
+            constexpr ManifestEntry DROPPEDPACKETS{1101, 6, DataTypes::UINT16_T};
+            // [Bandwidth] (0 - 100) -> (0% - 100%)
+            constexpr ManifestEntry CANBUSBANDWIDTH{1102, 1, DataTypes::FLOAT_T};
+            // [Total, Core, PMS, Drive, Arm, Science]
+            constexpr ManifestEntry RXCOUNT{1103, 6, DataTypes::UINT32_T};
+            // [Total, Core, PMS, Drive, Arm, Science]
+            constexpr ManifestEntry TXCOUNT{1104, 6, DataTypes::UINT32_T};
+        }
+
+        // Error
+        namespace Errors
+        {
+            // [ErrorCode] (bitmasked error, LSB -> MSB)
+            constexpr ManifestEntry CANBUSERROR{1200, 1, DataTypes::UINT16_T};
+        }
+        
+        // Enums
+        enum class CANBUSERRORCODE
+        {
+            NONE = 0,
+            TIMEOUT = 1,
+            NOT_INITIALIZED = 2,
+            NOT_READY = 3,
+            NOT_STARTED = 4,
+            NOT_SUPPORTED = 5,
+            PARAM = 6,
+            PENDING = 7,
+            RAM_ACCESS = 8,
+            FIFO_EMPTY = 9,
+            FIFO_FULL = 10
+        }; 
+
+    }    // namespace Bridge1
+
+    /******************************************************************************
+     * @brief Bridge2 Board IP Address, Commands, Telemetry, and Error Packet 
+     *
+     * @author Missouri S&T - Mars Rover Design Team
+     * @date 2026-12-22
+     ******************************************************************************/
+    namespace Bridge2
+    {
+        // IP Address
+        constexpr AddressEntry IP_ADDRESS{192, 168, 2, 112};
+
+        // Commands
+        namespace Commands
+        {
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry WATCHDOGMODE{2000, 1, DataTypes::UINT8_T};
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry DIAGNOSTICSMODE{2001, 1, DataTypes::UINT8_T};
+        }
+
+        // Telemetry
+        namespace Telemetry
+        {
+            // [Core, PMS, Drive, Arm, Science] (ping time ms)
+            constexpr ManifestEntry NODEPING{2100, 5, DataTypes::UINT16_T};
+            // [Total, Core, PMS, Drive, Arm, Science]
+            constexpr ManifestEntry DROPPEDPACKETS{2101, 6, DataTypes::UINT32_T};
+            // [Bandwidth] (0 - 100) -> (0% - 100%)
+            constexpr ManifestEntry CANBUSBANDWIDTH{2102, 1, DataTypes::FLOAT_T};
+            // [Total, Core, PMS, Drive, Arm, Science]
+            constexpr ManifestEntry RXCOUNT{2103, 6, DataTypes::UINT32_T};
+            // [Total, Core, PMS, Drive, Arm, Science]
+            constexpr ManifestEntry TXCOUNT{2104, 6, DataTypes::UINT32_T};
+        }
+
+        // Error
+        namespace Errors
+        {
+            // [ErrorCode] (bitmasked error, LSB -> MSB)
+            constexpr ManifestEntry CANBUSERROR{2200, 1, DataTypes::UINT16_T};
+        }
+        
+        // Enums
+        enum class CANBUSERRORCODE
+        {
+            NONE = 0,
+            TIMEOUT = 1,
+            NOT_INITIALIZED = 2,
+            NOT_READY = 3,
+            NOT_STARTED = 4,
+            NOT_SUPPORTED = 5,
+            PARAM = 6,
+            PENDING = 7,
+            RAM_ACCESS = 8,
+            FIFO_EMPTY = 9,
+            FIFO_FULL = 10
+        }; 
+
+    }    // namespace Bridge2
+
+    /******************************************************************************
      * @brief Core Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace Core
     {
@@ -161,76 +281,199 @@ namespace manifest
         // Commands
         namespace Commands
         {
-            // [LeftSpeed, RightSpeed] (-1 - 1) -> (-100% - 100%)
-            constexpr ManifestEntry DRIVELEFTRIGHT{3000, 2, DataTypes::FLOAT_T};
-            // [LF, LM, LR, RF, RM, RR] (-1 - 1) -> (-100% - 100%)
-            constexpr ManifestEntry DRIVEINDIVIDUAL{3001, 6, DataTypes::FLOAT_T};
-            // [Enabled]
-            constexpr ManifestEntry WATCHDOGOVERRIDE{3002, 1, DataTypes::UINT8_T};
-            // [Pan, Tilt] (0 - 180)
-            constexpr ManifestEntry LEFTGIMBAL{3003, 2, DataTypes::INT16_T};
-            // [Pan, Tilt] (0 - 180)
-            constexpr ManifestEntry RIGHTGIMBAL{3004, 2, DataTypes::INT16_T};
-            // [Pan, Tilt] (0 - 180)
-            constexpr ManifestEntry BACKGIMBAL{3005, 2, DataTypes::INT16_T};
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry WATCHDOGMODE{3000, 1, DataTypes::UINT8_T};
+            // [LeftPan, LeftTilt, RightPan, RightTilt, BackPan, BackTilt] (deg)
+            constexpr ManifestEntry GIMBALINCREMENT{3001, 6, DataTypes::INT8_T};
+            // [Speed] (-32768 - 32767) -> (-100% - 100%)
+            constexpr ManifestEntry MASTSPEED{3002, 1, DataTypes::INT16_T};
+            // [Speed] (-32768 - 32767) -> (-100% - 100%)
+            constexpr ManifestEntry WINCHSPEED{3003, 1, DataTypes::INT16_T};
+            // [Position] (0 - 255)
+            constexpr ManifestEntry GRIPPERSERVO{3004, 1, DataTypes::UINT8_T};
+            // [Fan1, Fan2, Fan3] (0 - 255)
+            constexpr ManifestEntry FANSPEED{3005, 3, DataTypes::UINT8_T};
+            // [State] (Enum DisplayState)
+            constexpr ManifestEntry BACKDISPLAYSTATE{3006, 1, DataTypes::UINT8_T};
             // [R, G, B] (brightness 0 - 255)
-            constexpr ManifestEntry LEDRGB{3006, 3, DataTypes::UINT8_T};
+            constexpr ManifestEntry BACKRGB{3007, 3, DataTypes::UINT8_T};
             // [Color] (RGBA)
-            constexpr ManifestEntry BACKIMAGE{3007, 256, DataTypes::UINT32_T};
-            // [R, G, B] (brightness 0 - 255)
-            constexpr ManifestEntry INTERNALRGB{3008, 3, DataTypes::UINT8_T};
-            // [Color] (RGBA)
-            constexpr ManifestEntry INTERNALIMAGE{3009, 256, DataTypes::UINT32_T};
-            // [State] (DisplayState)
-            constexpr ManifestEntry STATEDISPLAY{3010, 1, DataTypes::UINT8_T};
-            // [Brightness] (0 - 255)
-            constexpr ManifestEntry BRIGHTNESS{3011, 1, DataTypes::UINT8_T};
-            // [Mode] (0: Teleop 1: Autonomy)
-            constexpr ManifestEntry SETWATCHDOGMODE{3012, 1, DataTypes::UINT8_T};
+            constexpr ManifestEntry BACKIMAGE{3008, 256, DataTypes::UINT32_T};
             // [Message] (null terminated string)
-            constexpr ManifestEntry LEDTEXT{3013, 256, DataTypes::CHAR};
+            constexpr ManifestEntry BACKTEXT{3009, 256, DataTypes::CHAR};
+            // [Mode] (Enum InternalLEDMode)
+            constexpr ManifestEntry INTERNALMODE{3010, 1, DataTypes::UINT8_T};
+            // [R, G, B] (brightness 0 - 255)
+            constexpr ManifestEntry INTERNALRGB{3011, 3, DataTypes::UINT8_T};
+            // [Color] (RGBA)
+            constexpr ManifestEntry INTERNALIMAGE{3012, 256, DataTypes::UINT32_T};
         }
 
         // Telemetry
         namespace Telemetry
         {
-            // [FL, ML, BL, FR, MR, BR] (-1 - 1) -> (-100% - 100%)
-            constexpr ManifestEntry MOTORSPEEDS{3100, 6, DataTypes::FLOAT_T};
-            // [FL, ML, BL, FR, MR, BR] (A)
-            constexpr ManifestEntry MOTORCURRENTS{3101, 6, DataTypes::FLOAT_T};
-            // [FL, ML, BL, FR, MR, BR] (A battery side)
-            constexpr ManifestEntry VESCCURRENTS{3102, 6, DataTypes::FLOAT_T};
-            // [Roll, Pitch] (deg)
-            constexpr ManifestEntry IMUDATA{3103, 2, DataTypes::FLOAT_T};
-            // [X, Y, Z] (m/s2)
-            constexpr ManifestEntry ACCELEROMETERDATA{3104, 3, DataTypes::FLOAT_T};
-            // [FanSpeed, BoardTemperature, OtherTemperature] (rpm, C, C)
-            constexpr ManifestEntry THERMAL{3105, 3, DataTypes::FLOAT_T};
+            // [FanSpeed1, FanSpeed2, FanSpeed3, InternalTemperature] (rpm, rpm, rpm, C)
+            constexpr ManifestEntry THERMAL{3100, 4, DataTypes::FLOAT_T};
+            // [Mast, Winch] (A, A)
+            constexpr ManifestEntry ACTUATIONMOTORCURRENT{3101, 2, DataTypes::FLOAT_T};
+            // [Mast, Winch] (in, in)
+            constexpr ManifestEntry ACTUATIONPOSITION{3102, 2, DataTypes::FLOAT_T};
+            // [Mast+, Mast-, Winch+, Winch-] (bitmask triggered, LSB -> MSB)
+            constexpr ManifestEntry ACTUATIONLIMITSWITCH{3103, 1, DataTypes::UINT8_T};
+            // [LeftPan, LeftTilt, RightPan, RightTilt, BackPan, BackTilt] (0 - 360)
+            constexpr ManifestEntry GIMBALPOSITION{3104, 6, DataTypes::UINT16_T};
+            // [Mast, Winch] (ping time ms)
+            constexpr ManifestEntry SMOCOPING{3105, 2, DataTypes::UINT16_T};
         }
 
         // Error
         namespace Errors
-        {
-            // [MotorID, FaultCode]
-            constexpr ManifestEntry VESCFAULT{3200, 2, DataTypes::UINT8_T};
-        }
+        {}
         
         // Enums
-        enum class MOTORS
-        {
-            FRONT_LEFT = 0,
-            MIDDLE_LEFT = 1,
-            BACK_LEFT = 2,
-            FRONT_RIGHT = 3,
-            MIDDLE_RIGHT = 4,
-            BACK_RIGHT = 5
-        }; 
-
         enum class DISPLAYSTATE
         {
             TELEOP = 0,
             AUTONOMY = 1,
             REACHED_GOAL = 2
+        }; 
+
+        enum class INTERNALLEDMODE
+        {
+            OFF = 0,
+            STATIC = 1,
+            STROBE = 2,
+            RAINBOW = 3,
+            FADE = 4,
+            FLASH = 5
+        }; 
+
+    }    // namespace Core
+
+    /******************************************************************************
+     * @brief PMS Board IP Address, Commands, Telemetry, and Error Packet 
+     *
+     * @author Missouri S&T - Mars Rover Design Team
+     * @date 2026-12-22
+     ******************************************************************************/
+    namespace PMS
+    {
+        // IP Address
+        constexpr AddressEntry IP_ADDRESS{192, 168, 2, 102};
+
+        // Commands
+        namespace Commands
+        {
+            // Power off all systems except network (PMS will stay on)
+            constexpr ManifestEntry ESTOP{4000, 0, DataTypes::UINT8_T};
+            // Power off all systems including network, cannot recover without physical reboot (PMS will stay on)
+            constexpr ManifestEntry SUICIDE{4001, 0, DataTypes::UINT8_T};
+            // Cycle all systems including network off and back on (PMS will stay on)
+            constexpr ManifestEntry REBOOT{4002, 0, DataTypes::UINT8_T};
+            // [Core, Networking, Motors, Aux, Cameras] (bitmask enable, LSB -> MSB)
+            constexpr ManifestEntry ENABLEBUS{4003, 1, DataTypes::UINT8_T};
+            // [Core, Networking, Motors, Aux, Cameras] (bitmask disable, LSB -> MSB)
+            constexpr ManifestEntry DISABLEBUS{4004, 1, DataTypes::UINT8_T};
+            // [Core, Networking, Motors, Aux, Cameras] (bitmask enabled, LSB -> MSB)
+            constexpr ManifestEntry SETBUS{4005, 1, DataTypes::UINT8_T};
+        }
+
+        // Telemetry
+        namespace Telemetry
+        {
+            // [Pack, Core, Networking, Motors, Aux, Cameras] (A, A, A, A, A, A)
+            constexpr ManifestEntry CURRENT{4100, 6, DataTypes::FLOAT_T};
+            // [Pack, Cell1, Cell2, Cell3, Cell4, Cell5, Cell6] (V, V, V, V, V, V, V)
+            constexpr ManifestEntry VOLTAGE{4101, 7, DataTypes::FLOAT_T};
+            // [Core, Networking, Motors, Aux, Cameras] (bitmask enabled, LSB -> MSB)
+            constexpr ManifestEntry BUSSTATUS{4102, 1, DataTypes::UINT8_T};
+        }
+
+        // Error
+        namespace Errors
+        {
+            // Higher current draw than the battery can support. Rover will Reboot automatically
+            constexpr ManifestEntry PACKOVERCURRENT{4200, 0, DataTypes::UINT8_T};
+            // [Cell1, Cell2, Cell3, Cell4, Cell5, Cell6] (bitmask undervolt, LSB -> MSB) Rover will EStop automatically
+            constexpr ManifestEntry CELLUNDERVOLTAGE{4201, 1, DataTypes::UINT8_T};
+            // [Cell1, Cell2, Cell3, Cell4, Cell5, Cell6] (bitmask critical, LSB -> MSB) Rover will Suicide automatically
+            constexpr ManifestEntry CELLCRITICAL{4202, 1, DataTypes::UINT8_T};
+            // Aux system current draw too high. Rover will disable Aux bus automatically
+            constexpr ManifestEntry AUXOVERCURRENT{4203, 0, DataTypes::UINT8_T};
+        }
+    }    // namespace PMS
+
+    /******************************************************************************
+     * @brief Drive Board IP Address, Commands, Telemetry, and Error Packet 
+     *
+     * @author Missouri S&T - Mars Rover Design Team
+     * @date 2026-12-22
+     ******************************************************************************/
+    namespace Drive
+    {
+        // IP Address
+        constexpr AddressEntry IP_ADDRESS{192, 168, 2, 104};
+
+        // Commands
+        namespace Commands
+        {
+            // [Timeout] (ms) (0: Disabled)
+            constexpr ManifestEntry WATCHDOGTIMEOUT{6000, 1, DataTypes::UINT16_T};
+            // [VX, VY, VR] (-1 - 1) -> (-100% - 100%) VX+/-: right/left speed, VY+/-: forward/backward speed, VR+/-: CW/CCW speed
+            constexpr ManifestEntry SWERVEDRIVE{6001, 3, DataTypes::FLOAT_T};
+            // [LeftSpeed, RightSpeed] (-1 - 1) -> (-100% - 100%)
+            constexpr ManifestEntry TANKDRIVE{6002, 2, DataTypes::FLOAT_T};
+        }
+
+        // Telemetry
+        namespace Telemetry
+        {
+            // [Lat, Lon, Alt, HorizontalAccuracy, VerticalAccuracy, HeadingAccuracy] (deg, deg, m, m, m, deg)
+            constexpr ManifestEntry GPSLATLONALT{6100, 6, DataTypes::DOUBLE_T};
+            // [Heading] (0 - 360)
+            constexpr ManifestEntry COMPASSHEADING{6101, 1, DataTypes::FLOAT_T};
+            // [Satellites]
+            constexpr ManifestEntry SATELLITECOUNT{6102, 1, DataTypes::UINT8_T};
+            // [FL, FR, BL, BR] (-1 - 1) -> (-100% - 100%)
+            constexpr ManifestEntry WHEELSPEED{6103, 4, DataTypes::FLOAT_T};
+            // [FL, FR, BL, BR] (deg, deg, deg, deg)
+            constexpr ManifestEntry WHEELPOSITION{6104, 4, DataTypes::FLOAT_T};
+            // [FL, FR, BL, BR] (deg, deg, deg, deg)
+            constexpr ManifestEntry WHEELTARGET{6105, 4, DataTypes::FLOAT_T};
+            // [FL, FR, BL, BR] (bitmask depressed, LSB -> MSB)
+            constexpr ManifestEntry LIMITSWITCH{6106, 1, DataTypes::UINT8_T};
+            // [FLW, FLT, FRW, FRT, BLW, BLT, BRW, BRT] (A, A, A, A, A, A, A, A)
+            constexpr ManifestEntry MOTORCURRENT{6107, 8, DataTypes::FLOAT_T};
+            // [FLW, FLT, FRW, FRT, BLW, BLT, BRW, BRT] (A, A, A, A, A, A, A, A)
+            constexpr ManifestEntry VESCCURRENT{6108, 8, DataTypes::FLOAT_T};
+            // [Roll, Pitch] (deg)
+            constexpr ManifestEntry IMUDATA{6109, 2, DataTypes::FLOAT_T};
+            // [X, Y, Z] (m/s2)
+            constexpr ManifestEntry ACCELEROMETERDATA{6110, 3, DataTypes::FLOAT_T};
+            // [Speed] (m/s)
+            constexpr ManifestEntry GPSVELOCITY{6111, 1, DataTypes::FLOAT_T};
+        }
+
+        // Error
+        namespace Errors
+        {
+            // 
+            constexpr ManifestEntry GPSLOCKERROR{6200, 0, DataTypes::UINT8_T};
+            // [MotorID, VESCFaultCode]
+            constexpr ManifestEntry VESCFAULT{6201, 2, DataTypes::UINT8_T};
+        }
+        
+        // Enums
+        enum class MOTORID
+        {
+            FRONT_LEFT_WHEEL = 0,
+            FRONT_LEFT_TURN = 1,
+            FRONT_RIGHT_WHEEL = 2,
+            FRONT_RIGHT_TURN = 3,
+            BACK_LEFT_WHEEL = 4,
+            BACK_LEFT_TURN = 5,
+            BACK_RIGHT_WHEEL = 6,
+            BACK_RIGHT_TURN = 7
         }; 
 
         enum class VESCFAULTCODE
@@ -265,97 +508,13 @@ namespace manifest
             PHASE_FILTER = 27
         }; 
 
-    }    // namespace Core
-
-    /******************************************************************************
-     * @brief PMS Board IP Address, Commands, Telemetry, and Error Packet 
-     *
-     * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
-     ******************************************************************************/
-    namespace PMS
-    {
-        // IP Address
-        constexpr AddressEntry IP_ADDRESS{192, 168, 2, 102};
-
-        // Commands
-        namespace Commands
-        {
-            // Power off all systems except network (PMS will stay on)
-            constexpr ManifestEntry ESTOP{4000, 0, DataTypes::UINT8_T};
-            // Power off all systems including network, cannot recover without physical reboot (PMS will stay on)
-            constexpr ManifestEntry SUICIDE{4001, 0, DataTypes::UINT8_T};
-            // Cycle all systems including network off and back on (PMS will stay on)
-            constexpr ManifestEntry REBOOT{4002, 0, DataTypes::UINT8_T};
-            // [Motor, Core, Aux] (bitmask enable)
-            constexpr ManifestEntry ENABLEBUS{4003, 1, DataTypes::UINT8_T};
-            // [Motor, Core, Aux] (bitmask disable)
-            constexpr ManifestEntry DISABLEBUS{4004, 1, DataTypes::UINT8_T};
-            // [Motor, Core, Aux] (bitmask enabled)
-            constexpr ManifestEntry SETBUS{4005, 1, DataTypes::UINT8_T};
-        }
-
-        // Telemetry
-        namespace Telemetry
-        {
-            // [PackCurrent, AuxCurrent, LowCurrent, NetworkCurrent, RadioM2Current, RadioM9Current, Cell1Voltage, Cell2Voltage, Cell3Voltage, Cell4Voltage, Cell5Voltage, Cell6Voltage] (A, A, A, A, A, A, V, V, V, V, V, V)
-            constexpr ManifestEntry CURRENTANDVOLTAGE{4100, 12, DataTypes::FLOAT_T};
-            // [Motor, Core, Aux, RadioM2, RadioM9, Network] (bitmask enabled)
-            constexpr ManifestEntry BUSSTATUS{4101, 1, DataTypes::UINT8_T};
-        }
-
-        // Error
-        namespace Errors
-        {
-            // Higher current draw than the battery can support. Rover will Reboot automatically
-            constexpr ManifestEntry PACKOVERCURRENT{4200, 0, DataTypes::UINT8_T};
-            // [C1, C2, C3, C4, C5, C6] (bitmask undervolt) Rover will EStop automatically
-            constexpr ManifestEntry CELLUNDERVOLTAGE{4201, 1, DataTypes::UINT8_T};
-            // [C1, C2, C3, C4, C5, C6] (bitmask critical) Rover will Suicide automatically
-            constexpr ManifestEntry CELLCRITICAL{4202, 1, DataTypes::UINT8_T};
-            // Aux system current draw too high. Rover will disable Aux bus automatically
-            constexpr ManifestEntry AUXOVERCURRENT{4203, 0, DataTypes::UINT8_T};
-        }
-    }    // namespace PMS
-
-    /******************************************************************************
-     * @brief Nav Board IP Address, Commands, Telemetry, and Error Packet 
-     *
-     * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
-     ******************************************************************************/
-    namespace Nav
-    {
-        // IP Address
-        constexpr AddressEntry IP_ADDRESS{192, 168, 2, 104};
-
-        // Commands
-        namespace Commands
-        {}
-        // Telemetry
-        namespace Telemetry
-        {
-            // [Lat, Lon, Alt, HorizontalAccuracy, VerticalAccuracy, HeadingAccuracy, FixType, IsDifferential] (deg, deg, m, m, m, deg, ublox_navpvt fix type http://docs.ros.org/en/noetic/api/ublox_msgs/html/msg/NavPVT.html, bool)
-            constexpr ManifestEntry GPSLATLONALT{6100, 8, DataTypes::DOUBLE_T};
-            // [Heading] (0 - 360)
-            constexpr ManifestEntry COMPASSDATA{6102, 1, DataTypes::FLOAT_T};
-            // [Satellites]
-            constexpr ManifestEntry SATELLITECOUNTDATA{6103, 1, DataTypes::UINT8_T};
-        }
-
-        // Error
-        namespace Errors
-        {
-            // 
-            constexpr ManifestEntry GPSLOCKERROR{6200, 0, DataTypes::UINT8_T};
-        }
-    }    // namespace Nav
+    }    // namespace Drive
 
     /******************************************************************************
      * @brief SignalStack Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace SignalStack
     {
@@ -365,21 +524,21 @@ namespace manifest
         // Commands
         namespace Commands
         {
-            // [Speed] (-1000 - 1000) -> (-100% - 100%)
-            constexpr ManifestEntry OPENLOOP{7000, 1, DataTypes::INT16_T};
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry WATCHDOGMODE{7000, 1, DataTypes::UINT8_T};
+            // [Speed] (-32768 - 32767) -> (-100% - 100%)
+            constexpr ManifestEntry STACKSPEED{7001, 1, DataTypes::INT16_T};
             // [Heading] (0 - 360)
-            constexpr ManifestEntry SETANGLETARGET{7001, 1, DataTypes::FLOAT_T};
-            // [Rover Lat, Rover Lon, Basestation Lat, Basestation Lon] (-90 - 90, -180 - 180, -90 - 90, -180 - 180)
-            constexpr ManifestEntry SETGPSTARGET{7002, 4, DataTypes::DOUBLE_T};
-            // [Enabled]
-            constexpr ManifestEntry WATCHDOGOVERRIDE{7003, 1, DataTypes::UINT8_T};
+            constexpr ManifestEntry STACKTARGETANGLE{7002, 1, DataTypes::FLOAT_T};
+            // [RoverLat, RoverLon, BasestationLat, BasestationLon] (-90 - 90, -180 - 180, -90 - 90, -180 - 180)
+            constexpr ManifestEntry STACKGPSTARGET{7003, 4, DataTypes::FLOAT_T};
         }
 
         // Telemetry
         namespace Telemetry
         {
             // [Heading] (0 - 360)
-            constexpr ManifestEntry COMPASSANGLE{7100, 1, DataTypes::FLOAT_T};
+            constexpr ManifestEntry COMPASSHEADING{7100, 1, DataTypes::FLOAT_T};
         }
 
         // Error
@@ -391,7 +550,7 @@ namespace manifest
      * @brief Arm Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace Arm
     {
@@ -401,57 +560,51 @@ namespace manifest
         // Commands
         namespace Commands
         {
-            // [X, J2, J3, J4, J5, J6] (-32768 - 32767) -> (-100% - 100%)
-            constexpr ManifestEntry OPENLOOP{8000, 6, DataTypes::INT16_T};
-            // [X, J2, J3, J4, J5, J6] (in, deg, deg, deg, deg, deg)
-            constexpr ManifestEntry TARGETANGLE{8001, 6, DataTypes::FLOAT_T};
-            // [X, J2, J3, J4, J5, J6] (in, deg, deg, deg, deg, deg)
-            constexpr ManifestEntry TARGETANGLEINCREMENT{8002, 6, DataTypes::FLOAT_T};
-            // [Gripper] (-32768 - 32767) -> (-100% - 100%)
-            constexpr ManifestEntry GRIPPEROPENLOOP{8003, 1, DataTypes::INT16_T};
-            // [X, Y, Z, J4, J5, J6] (in, in, in, deg, deg, deg)
-            constexpr ManifestEntry IKPOSITION{8004, 6, DataTypes::FLOAT_T};
-            // [X, Y, Z, J4, J5, J6] (in, in, in, deg, deg, deg)
-            constexpr ManifestEntry IKWRISTINCREMENT{8005, 6, DataTypes::FLOAT_T};
-            // [TX, TY, TZ, RX, RY, RZ] (in, in, in, deg, deg, deg)
-            constexpr ManifestEntry IKWORLDINCREMENT{8006, 6, DataTypes::FLOAT_T};
-            // [Enabled]
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry WATCHDOGMODE{8000, 1, DataTypes::UINT8_T};
+            // [J1, J2, J3, J4, J5] (-32768 - 32767) -> (-100% - 100%)
+            constexpr ManifestEntry JOINTSPEED{8001, 5, DataTypes::INT16_T};
+            // [Speed] (-32768 - 32767) -> (-100% - 100%)
+            constexpr ManifestEntry GRIPPERSPEED{8002, 1, DataTypes::INT16_T};
+            // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
+            constexpr ManifestEntry JOINTTARGET{8003, 5, DataTypes::FLOAT_T};
+            // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
+            constexpr ManifestEntry JOINTTARGETINCREMENT{8004, 5, DataTypes::FLOAT_T};
+            // [X, Y, Z, Pitch, Roll] (in, in, in, deg, deg)
+            constexpr ManifestEntry IKPOSITION{8005, 5, DataTypes::FLOAT_T};
+            // [X, Y, Z, Pitch, Roll] (in, in, in, deg, deg)
+            constexpr ManifestEntry IKPOSITIONINCREMENT{8006, 5, DataTypes::FLOAT_T};
+            // [0: Disabled, 1: Enabled]
             constexpr ManifestEntry LASER{8007, 1, DataTypes::UINT8_T};
-            // [Position] (0 - 180)
+            // [Position] (0 - 255)
             constexpr ManifestEntry LINEARSERVO{8008, 1, DataTypes::UINT8_T};
-            // [Position] (0 - 180)
+            // [Position] (0 - 255)
             constexpr ManifestEntry CACHE{8009, 1, DataTypes::UINT8_T};
-            // [Enabled]
-            constexpr ManifestEntry WATCHDOGOVERRIDE{8010, 1, DataTypes::UINT8_T};
-            // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask override enabled)
-            constexpr ManifestEntry LIMITSWITCHOVERRIDE{8011, 1, DataTypes::UINT16_T};
-            // [X, J2, J3, J4, J5, J6] (bitmask override enabled)
+            // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask override enabled, LSB -> MSB)
+            constexpr ManifestEntry LIMITSWITCHOVERRIDE{8010, 1, DataTypes::UINT8_T};
+            // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask override enabled, LSB -> MSB)
+            constexpr ManifestEntry SOFTLIMITOVERRIDE{8011, 1, DataTypes::UINT8_T};
+            // [J1, J2, J3, J4, J5] (bitmask override enabled, LSB -> MSB)
             constexpr ManifestEntry CLOSEDLOOPOVERRIDE{8012, 1, DataTypes::UINT8_T};
-            // [X, Roll] (bitmask start calibration)
-            constexpr ManifestEntry CALIBRATEENCODER{8013, 1, DataTypes::UINT8_T};
-            // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask override enabled)
-            constexpr ManifestEntry SOFTLIMITOVERRIDE{8014, 1, DataTypes::UINT16_T};
-            // [Pan, Tilt] (0 - 180)
-            constexpr ManifestEntry ARMGIMBAL1{8015, 2, DataTypes::INT16_T};
-            // [Pan, Tilt] (0 - 180)
-            constexpr ManifestEntry ARMGIMBAL2{8016, 2, DataTypes::INT16_T};
-            // [TX, TY, TZ, RX, RY, RZ] (in, in, in, deg, deg, deg)
-            constexpr ManifestEntry IKTOOLINCREMENT{8017, 6, DataTypes::FLOAT_T};
+            // [J1, J5] (bitmask start calibration, LSB -> MSB)
+            constexpr ManifestEntry CALIBRATEJOINT{8013, 1, DataTypes::UINT8_T};
+            // [Gimbal1Pan, Gimbal1Tilt, Gimbal2Pan, Gimbal2Tilt] (deg)
+            constexpr ManifestEntry GIMBALINCREMENT{8014, 4, DataTypes::INT8_T};
         }
 
         // Telemetry
         namespace Telemetry
         {
-            // [X, J2, J3, J4, J5, J6, GX, GY, GZ] (in, deg, deg, deg, deg, deg, in, in, in)
-            constexpr ManifestEntry POSITION{8100, 9, DataTypes::FLOAT_T};
-            // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask depressed)
-            constexpr ManifestEntry LIMITSWITCH{8101, 1, DataTypes::UINT16_T};
-            // [X+, X-, J2+, J2-, J3+, J3-, J4+, J4-, J5+, J5-] (bitmask triggered)
-            constexpr ManifestEntry SOFTLIMIT{8102, 1, DataTypes::UINT16_T};
-            // [X, J2, J3, J4, J5, J6, G] (ping time ms)
-            constexpr ManifestEntry SMOCOPING{8103, 7, DataTypes::UINT16_T};
-            // [X, J2, J3, J4, J5, J6] (in, deg, deg, deg, deg, deg)
-            constexpr ManifestEntry TARGET{8104, 6, DataTypes::FLOAT_T};
+            // [J1, J2, J3, J4, J5, J4toGround] (in, deg, deg, deg, deg, deg)
+            constexpr ManifestEntry JOINTPOSITION{8100, 6, DataTypes::FLOAT_T};
+            // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
+            constexpr ManifestEntry JOINTTARGET{8101, 5, DataTypes::FLOAT_T};
+            // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask depressed, LSB -> MSB)
+            constexpr ManifestEntry LIMITSWITCH{8102, 1, DataTypes::UINT8_T};
+            // [J1+, J1-, J2+, J2-, J3+, J3-, J4+, J4-] (bitmask triggered, LSB -> MSB)
+            constexpr ManifestEntry SOFTLIMIT{8103, 1, DataTypes::UINT8_T};
+            // [J1, J2, J3, J4, J5, Gripper] (ping time ms)
+            constexpr ManifestEntry SMOCOPING{8104, 6, DataTypes::UINT16_T};
         }
 
         // Error
@@ -460,12 +613,12 @@ namespace manifest
     }    // namespace Arm
 
     /******************************************************************************
-     * @brief Auger Board IP Address, Commands, Telemetry, and Error Packet 
+     * @brief Science Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
-    namespace Auger
+    namespace Science
     {
         // IP Address
         constexpr AddressEntry IP_ADDRESS{192, 168, 2, 108};
@@ -473,43 +626,49 @@ namespace manifest
         // Commands
         namespace Commands
         {
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry WATCHDOGMODE{9000, 1, DataTypes::UINT8_T};
+            // [ScienceGantry, AugerGantry] (-32768 - 32767) -> (-100% - 100%)
+            constexpr ManifestEntry GANTRYSPEED{9001, 2, DataTypes::INT16_T};
+            // [ScienceGantry+, ScienceGantry-, AugerGantry+, AugerGantry-] (bitmask override enabled, LSB -> MSB)
+            constexpr ManifestEntry LIMITSWITCHOVERRIDE{9002, 1, DataTypes::UINT8_T};
+            // [ScienceGantry, AugerGantry] (bitmask start calibration, LSB -> MSB)
+            constexpr ManifestEntry CALIBRATEGANTRY{9003, 1, DataTypes::UINT8_T};
             // [Speed] (-32768 - 32767) -> (-100% - 100%)
-            constexpr ManifestEntry AUGERAXIS{9000, 1, DataTypes::INT16_T};
-            // [AugerAxis+, AugerAxis-] (bitmask override enabled)
-            constexpr ManifestEntry LIMITSWITCHOVERRIDE{9001, 1, DataTypes::UINT8_T};
-            // Request calibration of the AugerAxis encoder
-            constexpr ManifestEntry CALIBRATEENCODER{9002, 0, DataTypes::UINT8_T};
-            // [Speed] (-1000 - 1000) -> (-100% - 100%)
-            constexpr ManifestEntry AUGER{9003, 1, DataTypes::INT16_T};
-            // [Enabled]
-            constexpr ManifestEntry WATCHDOGOVERRIDE{9004, 1, DataTypes::UINT8_T};
-            // [Enum (LEDSTATE)] (0-2)
-            constexpr ManifestEntry LED{9005, 1, DataTypes::UINT8_T};
-            // [Servo Position] (0 - 180)
-            constexpr ManifestEntry SOILWASHSERVO{9006, 1, DataTypes::INT16_T};
-            // [Servo Position] (0 - 180)
-            constexpr ManifestEntry CHEMICALWASHSERVO{9007, 2, DataTypes::INT16_T};
-            // [Pan, Tilt] (0 - 180)
-            constexpr ManifestEntry AUGERGIMBAL{9008, 2, DataTypes::INT16_T};
+            constexpr ManifestEntry AUGERSPEED{9004, 1, DataTypes::INT16_T};
+            // [State] (Enum AFLEDState)
+            constexpr ManifestEntry AUTOFLUORESCENCELED{9005, 1, DataTypes::UINT8_T};
+            // [Servo1, Servo2] (0 - 255)
+            constexpr ManifestEntry SOILDISTRIBUTIONSERVOPOSITION{9006, 2, DataTypes::UINT8_T};
+            // [Servo1, Servo2] (0 - 255)
+            constexpr ManifestEntry CHEMICALWASHSERVOPOSITION{9007, 2, DataTypes::UINT8_T};
+            // [Pan, Tilt] (deg)
+            constexpr ManifestEntry GIMBALINCREMENT{9008, 2, DataTypes::INT8_T};
+            // [0: None, 1: Amp1, 2: Amp2, 3: Amp3]
+            constexpr ManifestEntry UVVISAMPLIFICATION{9009, 1, DataTypes::UINT8_T};
+            // [0: Disabled, 1: Enabled]
+            constexpr ManifestEntry UVVISLEDMODE{9010, 1, DataTypes::UINT8_T};
+            // Request UV Vis reading of chemical absorbance
+            constexpr ManifestEntry UVVISREADINGREQUEST{9011, 0, DataTypes::UINT8_T};
         }
 
         // Telemetry
         namespace Telemetry
         {
-            // [AugerAxis] (in)
-            constexpr ManifestEntry POSITION{9100, 1, DataTypes::FLOAT_T};
-            // [AugerSpeed] (rpm)
+            // [ScienceGantry, AugerGantry] (in, in)
+            constexpr ManifestEntry POSITION{9100, 2, DataTypes::FLOAT_T};
+            // [Speed] (rpm)
             constexpr ManifestEntry AUGERSPEED{9101, 1, DataTypes::FLOAT_T};
-            // [AugerAxis+, AugerAxis-] (bitmask depressed)
+            // [ScienceGantry+, ScienceGantry-, AugerGantry+, AugerGantry-] (bitmask depressed, LSB -> MSB)
             constexpr ManifestEntry LIMITSWITCH{9102, 1, DataTypes::UINT8_T};
             // [Temperature, Humidity] (C, relative %)
-            constexpr ManifestEntry ENVIRONMENTAL{9103, 2, DataTypes::FLOAT_T};
-            // [AugerCurrent] (A)
-            constexpr ManifestEntry AUGERCURRENT{9104, 1, DataTypes::FLOAT_T};
-            // [AugerAxis] (ping time ms)
-            constexpr ManifestEntry SMOCOPING{9105, 1, DataTypes::UINT16_T};
-            // [LEDTimer] (ms)
-            constexpr ManifestEntry LEDSTATUS{9106, 1, DataTypes::INT32_T};
+            constexpr ManifestEntry SENSORHUBS{9103, 2, DataTypes::FLOAT_T};
+            // [Absorption] (0 - 65535) -> (0% - 100%)
+            constexpr ManifestEntry UVVISREADING{9104, 1, DataTypes::UINT16_T};
+            // [Current] (A)
+            constexpr ManifestEntry AUGERCURRENT{9105, 1, DataTypes::FLOAT_T};
+            // [ScienceGantry, AugerGantry] (ping time ms)
+            constexpr ManifestEntry SMOCOPING{9106, 2, DataTypes::UINT16_T};
         }
 
         // Error
@@ -517,20 +676,20 @@ namespace manifest
         {}
         
         // Enums
-        enum class LEDSTATE
+        enum class AFLEDSTATE
         {
             OFF = 0,
             WHITE = 1,
             UV = 2
         }; 
 
-    }    // namespace Auger
+    }    // namespace Science
 
     /******************************************************************************
      * @brief Autonomy Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace Autonomy
     {
@@ -649,7 +808,7 @@ namespace manifest
      * @brief Camera1 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace Camera1
     {
@@ -693,7 +852,7 @@ namespace manifest
      * @brief Camera2 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace Camera2
     {
@@ -737,7 +896,7 @@ namespace manifest
      * @brief CameraServer Board IP Address, Commands, Telemetry, and Error 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace CameraServer
     {
@@ -779,90 +938,10 @@ namespace manifest
     }    // namespace CameraServer
 
     /******************************************************************************
-     * @brief AF Board IP Address, Commands, Telemetry, and Error Packet 
-     *
-     * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
-     ******************************************************************************/
-    namespace AF
-    {
-        // IP Address
-        constexpr AddressEntry IP_ADDRESS{192, 168, 3, 105};
-
-        // Commands
-        namespace Commands
-        {
-            // [Speed] (-32768 - 32767) -> (-100% - 100%)
-            constexpr ManifestEntry INSTRUMENTSAXIS{16000, 1, DataTypes::INT16_T};
-            // [InstrumentsAxis+, InstrumentsAxis-] (bitmask override enabled)
-            constexpr ManifestEntry LIMITSWITCHOVERRIDE{16001, 1, DataTypes::UINT8_T};
-            // Request calibration of the InstrumentsAxis encoder
-            constexpr ManifestEntry CALIBRATEENCODER{16002, 0, DataTypes::UINT8_T};
-            // [Enabled]
-            constexpr ManifestEntry WATCHDOGOVERRIDE{16003, 1, DataTypes::UINT8_T};
-            // [Enabled]
-            constexpr ManifestEntry LASER{16004, 1, DataTypes::UINT8_T};
-            // [Integration Time, Sample Count] (ms, n)
-            constexpr ManifestEntry REQUESTRAMANREADING{16005, 2, DataTypes::UINT32_T};
-        }
-
-        // Telemetry
-        namespace Telemetry
-        {
-            // [InstrumentsAxis, TOF] (mm, mm)
-            constexpr ManifestEntry POSITION{16100, 2, DataTypes::UINT16_T};
-            // [InstrumentsAxis+, InstrumentsAxis-] (bitmask depressed)
-            constexpr ManifestEntry LIMITSWITCH{16101, 1, DataTypes::UINT8_T};
-            // Raman CCD elements 0-511
-            constexpr ManifestEntry RAMANREADING_PART1{16102, 512, DataTypes::UINT16_T};
-            // Raman CCD elements 512-1023
-            constexpr ManifestEntry RAMANREADING_PART2{16103, 512, DataTypes::UINT16_T};
-            // Raman CCD elements 1024-1535
-            constexpr ManifestEntry RAMANREADING_PART3{16104, 512, DataTypes::UINT16_T};
-            // Raman CCD elements 1536-2047
-            constexpr ManifestEntry RAMANREADING_PART4{16105, 512, DataTypes::UINT16_T};
-            // Raman CCD elements 2048-2559
-            constexpr ManifestEntry RAMANREADING_PART5{16106, 512, DataTypes::UINT16_T};
-            // [InstrumentsAxis] (ping time ms)
-            constexpr ManifestEntry SMOCOPING{16107, 1, DataTypes::UINT16_T};
-        }
-
-        // Error
-        namespace Errors
-        {}
-    }    // namespace AF
-
-    /******************************************************************************
-     * @brief DroneGPS Board IP Address, Commands, Telemetry, and Error Packet 
-     *
-     * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
-     ******************************************************************************/
-    namespace DroneGPS
-    {
-        // IP Address
-        constexpr AddressEntry IP_ADDRESS{192, 168, 100, 102};
-
-        // Commands
-        namespace Commands
-        {}
-        // Telemetry
-        namespace Telemetry
-        {
-            // [Lat, Lon, Alt, HorizontalAccuracy, VerticalAccuracy, HeadingAccuracy, FixType, Heading, Satellites] (deg, deg, m, m, m, deg, Ardupilot GPS fix type https://mavlink.io/en/messages/common.html#GPS_FIX_TYPE, 0 - 360, Satellite number)
-            constexpr ManifestEntry DRONEPOSE{17100, 9, DataTypes::DOUBLE_T};
-        }
-
-        // Error
-        namespace Errors
-        {}
-    }    // namespace DroneGPS
-
-    /******************************************************************************
      * @brief RoveSoSimulator Board IP Address, Commands, Telemetry, and Error 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace RoveSoSimulator
     {
@@ -888,7 +967,7 @@ namespace manifest
      * @brief RoveComm General Information
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace General
     {
@@ -903,7 +982,7 @@ namespace manifest
      * @brief RoveComm System Information
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace System
     {
@@ -919,38 +998,72 @@ namespace manifest
      * @brief BoardEntry Map for Runtime Lookups
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     const std::vector<BoardEntry> BOARDS{
+        {
+            BoardID::BRIDGE1,
+            Bridge1::IP_ADDRESS,
+            {
+                Bridge1::Commands::WATCHDOGMODE,
+                Bridge1::Commands::DIAGNOSTICSMODE,
+            },
+            {
+                Bridge1::Telemetry::NODEPING,
+                Bridge1::Telemetry::DROPPEDPACKETS,
+                Bridge1::Telemetry::CANBUSBANDWIDTH,
+                Bridge1::Telemetry::RXCOUNT,
+                Bridge1::Telemetry::TXCOUNT,
+            },
+            {
+                Bridge1::Errors::CANBUSERROR,
+            },
+        },
+        {
+            BoardID::BRIDGE2,
+            Bridge2::IP_ADDRESS,
+            {
+                Bridge2::Commands::WATCHDOGMODE,
+                Bridge2::Commands::DIAGNOSTICSMODE,
+            },
+            {
+                Bridge2::Telemetry::NODEPING,
+                Bridge2::Telemetry::DROPPEDPACKETS,
+                Bridge2::Telemetry::CANBUSBANDWIDTH,
+                Bridge2::Telemetry::RXCOUNT,
+                Bridge2::Telemetry::TXCOUNT,
+            },
+            {
+                Bridge2::Errors::CANBUSERROR,
+            },
+        },
         {
             BoardID::CORE,
             Core::IP_ADDRESS,
             {
-                Core::Commands::DRIVELEFTRIGHT,
-                Core::Commands::DRIVEINDIVIDUAL,
-                Core::Commands::WATCHDOGOVERRIDE,
-                Core::Commands::LEFTGIMBAL,
-                Core::Commands::RIGHTGIMBAL,
-                Core::Commands::BACKGIMBAL,
-                Core::Commands::LEDRGB,
+                Core::Commands::WATCHDOGMODE,
+                Core::Commands::GIMBALINCREMENT,
+                Core::Commands::MASTSPEED,
+                Core::Commands::WINCHSPEED,
+                Core::Commands::GRIPPERSERVO,
+                Core::Commands::FANSPEED,
+                Core::Commands::BACKDISPLAYSTATE,
+                Core::Commands::BACKRGB,
                 Core::Commands::BACKIMAGE,
+                Core::Commands::BACKTEXT,
+                Core::Commands::INTERNALMODE,
                 Core::Commands::INTERNALRGB,
                 Core::Commands::INTERNALIMAGE,
-                Core::Commands::STATEDISPLAY,
-                Core::Commands::BRIGHTNESS,
-                Core::Commands::SETWATCHDOGMODE,
-                Core::Commands::LEDTEXT,
             },
             {
-                Core::Telemetry::MOTORSPEEDS,
-                Core::Telemetry::MOTORCURRENTS,
-                Core::Telemetry::VESCCURRENTS,
-                Core::Telemetry::IMUDATA,
-                Core::Telemetry::ACCELEROMETERDATA,
                 Core::Telemetry::THERMAL,
+                Core::Telemetry::ACTUATIONMOTORCURRENT,
+                Core::Telemetry::ACTUATIONPOSITION,
+                Core::Telemetry::ACTUATIONLIMITSWITCH,
+                Core::Telemetry::GIMBALPOSITION,
+                Core::Telemetry::SMOCOPING,
             },
             {
-                Core::Errors::VESCFAULT,
             },
         },
         {
@@ -965,7 +1078,8 @@ namespace manifest
                 PMS::Commands::SETBUS,
             },
             {
-                PMS::Telemetry::CURRENTANDVOLTAGE,
+                PMS::Telemetry::CURRENT,
+                PMS::Telemetry::VOLTAGE,
                 PMS::Telemetry::BUSSTATUS,
             },
             {
@@ -976,30 +1090,43 @@ namespace manifest
             },
         },
         {
-            BoardID::NAV,
-            Nav::IP_ADDRESS,
+            BoardID::DRIVE,
+            Drive::IP_ADDRESS,
             {
+                Drive::Commands::WATCHDOGTIMEOUT,
+                Drive::Commands::SWERVEDRIVE,
+                Drive::Commands::TANKDRIVE,
             },
             {
-                Nav::Telemetry::GPSLATLONALT,
-                Nav::Telemetry::COMPASSDATA,
-                Nav::Telemetry::SATELLITECOUNTDATA,
+                Drive::Telemetry::GPSLATLONALT,
+                Drive::Telemetry::COMPASSHEADING,
+                Drive::Telemetry::SATELLITECOUNT,
+                Drive::Telemetry::WHEELSPEED,
+                Drive::Telemetry::WHEELPOSITION,
+                Drive::Telemetry::WHEELTARGET,
+                Drive::Telemetry::LIMITSWITCH,
+                Drive::Telemetry::MOTORCURRENT,
+                Drive::Telemetry::VESCCURRENT,
+                Drive::Telemetry::IMUDATA,
+                Drive::Telemetry::ACCELEROMETERDATA,
+                Drive::Telemetry::GPSVELOCITY,
             },
             {
-                Nav::Errors::GPSLOCKERROR,
+                Drive::Errors::GPSLOCKERROR,
+                Drive::Errors::VESCFAULT,
             },
         },
         {
             BoardID::SIGNALSTACK,
             SignalStack::IP_ADDRESS,
             {
-                SignalStack::Commands::OPENLOOP,
-                SignalStack::Commands::SETANGLETARGET,
-                SignalStack::Commands::SETGPSTARGET,
-                SignalStack::Commands::WATCHDOGOVERRIDE,
+                SignalStack::Commands::WATCHDOGMODE,
+                SignalStack::Commands::STACKSPEED,
+                SignalStack::Commands::STACKTARGETANGLE,
+                SignalStack::Commands::STACKGPSTARGET,
             },
             {
-                SignalStack::Telemetry::COMPASSANGLE,
+                SignalStack::Telemetry::COMPASSHEADING,
             },
             {
             },
@@ -1008,57 +1135,57 @@ namespace manifest
             BoardID::ARM,
             Arm::IP_ADDRESS,
             {
-                Arm::Commands::OPENLOOP,
-                Arm::Commands::TARGETANGLE,
-                Arm::Commands::TARGETANGLEINCREMENT,
-                Arm::Commands::GRIPPEROPENLOOP,
+                Arm::Commands::WATCHDOGMODE,
+                Arm::Commands::JOINTSPEED,
+                Arm::Commands::GRIPPERSPEED,
+                Arm::Commands::JOINTTARGET,
+                Arm::Commands::JOINTTARGETINCREMENT,
                 Arm::Commands::IKPOSITION,
-                Arm::Commands::IKWRISTINCREMENT,
-                Arm::Commands::IKWORLDINCREMENT,
+                Arm::Commands::IKPOSITIONINCREMENT,
                 Arm::Commands::LASER,
                 Arm::Commands::LINEARSERVO,
                 Arm::Commands::CACHE,
-                Arm::Commands::WATCHDOGOVERRIDE,
                 Arm::Commands::LIMITSWITCHOVERRIDE,
-                Arm::Commands::CLOSEDLOOPOVERRIDE,
-                Arm::Commands::CALIBRATEENCODER,
                 Arm::Commands::SOFTLIMITOVERRIDE,
-                Arm::Commands::ARMGIMBAL1,
-                Arm::Commands::ARMGIMBAL2,
-                Arm::Commands::IKTOOLINCREMENT,
+                Arm::Commands::CLOSEDLOOPOVERRIDE,
+                Arm::Commands::CALIBRATEJOINT,
+                Arm::Commands::GIMBALINCREMENT,
             },
             {
-                Arm::Telemetry::POSITION,
+                Arm::Telemetry::JOINTPOSITION,
+                Arm::Telemetry::JOINTTARGET,
                 Arm::Telemetry::LIMITSWITCH,
                 Arm::Telemetry::SOFTLIMIT,
                 Arm::Telemetry::SMOCOPING,
-                Arm::Telemetry::TARGET,
             },
             {
             },
         },
         {
-            BoardID::AUGER,
-            Auger::IP_ADDRESS,
+            BoardID::SCIENCE,
+            Science::IP_ADDRESS,
             {
-                Auger::Commands::AUGERAXIS,
-                Auger::Commands::LIMITSWITCHOVERRIDE,
-                Auger::Commands::CALIBRATEENCODER,
-                Auger::Commands::AUGER,
-                Auger::Commands::WATCHDOGOVERRIDE,
-                Auger::Commands::LED,
-                Auger::Commands::SOILWASHSERVO,
-                Auger::Commands::CHEMICALWASHSERVO,
-                Auger::Commands::AUGERGIMBAL,
+                Science::Commands::WATCHDOGMODE,
+                Science::Commands::GANTRYSPEED,
+                Science::Commands::LIMITSWITCHOVERRIDE,
+                Science::Commands::CALIBRATEGANTRY,
+                Science::Commands::AUGERSPEED,
+                Science::Commands::AUTOFLUORESCENCELED,
+                Science::Commands::SOILDISTRIBUTIONSERVOPOSITION,
+                Science::Commands::CHEMICALWASHSERVOPOSITION,
+                Science::Commands::GIMBALINCREMENT,
+                Science::Commands::UVVISAMPLIFICATION,
+                Science::Commands::UVVISLEDMODE,
+                Science::Commands::UVVISREADINGREQUEST,
             },
             {
-                Auger::Telemetry::POSITION,
-                Auger::Telemetry::AUGERSPEED,
-                Auger::Telemetry::LIMITSWITCH,
-                Auger::Telemetry::ENVIRONMENTAL,
-                Auger::Telemetry::AUGERCURRENT,
-                Auger::Telemetry::SMOCOPING,
-                Auger::Telemetry::LEDSTATUS,
+                Science::Telemetry::POSITION,
+                Science::Telemetry::AUGERSPEED,
+                Science::Telemetry::LIMITSWITCH,
+                Science::Telemetry::SENSORHUBS,
+                Science::Telemetry::UVVISREADING,
+                Science::Telemetry::AUGERCURRENT,
+                Science::Telemetry::SMOCOPING,
             },
             {
             },
@@ -1150,41 +1277,6 @@ namespace manifest
             },
         },
         {
-            BoardID::AF,
-            AF::IP_ADDRESS,
-            {
-                AF::Commands::INSTRUMENTSAXIS,
-                AF::Commands::LIMITSWITCHOVERRIDE,
-                AF::Commands::CALIBRATEENCODER,
-                AF::Commands::WATCHDOGOVERRIDE,
-                AF::Commands::LASER,
-                AF::Commands::REQUESTRAMANREADING,
-            },
-            {
-                AF::Telemetry::POSITION,
-                AF::Telemetry::LIMITSWITCH,
-                AF::Telemetry::RAMANREADING_PART1,
-                AF::Telemetry::RAMANREADING_PART2,
-                AF::Telemetry::RAMANREADING_PART3,
-                AF::Telemetry::RAMANREADING_PART4,
-                AF::Telemetry::RAMANREADING_PART5,
-                AF::Telemetry::SMOCOPING,
-            },
-            {
-            },
-        },
-        {
-            BoardID::DRONEGPS,
-            DroneGPS::IP_ADDRESS,
-            {
-            },
-            {
-                DroneGPS::Telemetry::DRONEPOSE,
-            },
-            {
-            },
-        },
-        {
             BoardID::ROVESOSIMULATOR,
             RoveSoSimulator::IP_ADDRESS,
             {
@@ -1201,7 +1293,7 @@ namespace manifest
      * @brief RoveComm Helper Functions
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-16
+     * @date 2026-12-22
      ******************************************************************************/
     namespace Helpers
     {
@@ -1209,18 +1301,18 @@ namespace manifest
         {
             switch (static_cast<BoardID>(unDataId / 1000))
             {
-                case BoardID::CORE: return BOARDS[0];
-                case BoardID::PMS: return BOARDS[1];
-                case BoardID::NAV: return BOARDS[2];
-                case BoardID::SIGNALSTACK: return BOARDS[3];
-                case BoardID::ARM: return BOARDS[4];
-                case BoardID::AUGER: return BOARDS[5];
-                case BoardID::AUTONOMY: return BOARDS[6];
-                case BoardID::CAMERA1: return BOARDS[7];
-                case BoardID::CAMERA2: return BOARDS[8];
-                case BoardID::CAMERASERVER: return BOARDS[9];
-                case BoardID::AF: return BOARDS[10];
-                case BoardID::DRONEGPS: return BOARDS[11];
+                case BoardID::BRIDGE1: return BOARDS[0];
+                case BoardID::BRIDGE2: return BOARDS[1];
+                case BoardID::CORE: return BOARDS[2];
+                case BoardID::PMS: return BOARDS[3];
+                case BoardID::DRIVE: return BOARDS[4];
+                case BoardID::SIGNALSTACK: return BOARDS[5];
+                case BoardID::ARM: return BOARDS[6];
+                case BoardID::SCIENCE: return BOARDS[7];
+                case BoardID::AUTONOMY: return BOARDS[8];
+                case BoardID::CAMERA1: return BOARDS[9];
+                case BoardID::CAMERA2: return BOARDS[10];
+                case BoardID::CAMERASERVER: return BOARDS[11];
                 case BoardID::ROVESOSIMULATOR: return BOARDS[12];
             }
             throw std::invalid_argument("Board ID not found in manifest");
