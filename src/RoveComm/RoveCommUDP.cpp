@@ -13,6 +13,7 @@
 #include "RoveCommPacket.h"
  //marker veit
 #include <array>
+#define __ROVECOMM_WINDOWS_MODE__ 1
 
 #if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
 typedef SOCKET socket_t;
@@ -77,7 +78,7 @@ namespace rovecomm
     RoveCommUDP::RoveCommUDP()
     {
         // Initialize member variables.
-        m_nUDPSocket = -1;
+        m_nUDPSocket = INVALID_SOCKET;
 
         // Set an IPS cap in the backend RoveComm thread.
         this->SetMainThreadIPSLimit(rovecomm::ROVECOMM_THREAD_MAX_IPS);
@@ -116,13 +117,14 @@ namespace rovecomm
         if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0)
         {
             std::cerr << "WSAStartup failed." << std::endl;
-            return 1;
+            return 0;
         }
 #endif
 
         // Create a UDP socket
         m_nUDPSocket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-        if (m_nUDPSocket == -1)
+        debugValue = m_nUDPSocket.load();
+        if (m_nUDPSocket == INVALID_SOCKET || m_nUDPSocket == -1)
         {
             perror("Failed to create UDP socket");
             return false;
@@ -241,10 +243,12 @@ namespace rovecomm
             // Acquire a write lock on the socket send mutex to protect the socket, which is shared between threads, but not thread-safe.
             std::unique_lock lkSocketSendLock(m_muSocketSendMutex);
             // Send data.
-            if (sendto(m_nUDPSocket, reinterpret_cast<const char*>(stPacket.vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr)) == -1)
+            WSASetLastError(0);
+            if (sendto(m_nUDPSocket, reinterpret_cast<const char*>(vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr)) == -1)
             {
+                return GET_LAST_ERROR;
                 // Handle and print error message.
-                perror("Failed to send data to UDP client socket subscriber.");
+                perror("Failed to send data to UDP client socket subscriber."); // this covers up WSA error codes
                 failed = true;
             } else {
                 siBytesSent += siDataSize;
@@ -266,7 +270,7 @@ namespace rovecomm
         //    return sendto(m_nUDPSocket, reinterpret_cast<char*>(vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr));
         //}
         
-        return failed ? -1 : siBytesSent;
+        return failed ? -2 : siBytesSent;
 #else
         // Use sendmmsg to send the same packet to multiple destinations in one call.
         std::vector<sockaddr_in> vDestinations;
@@ -710,7 +714,7 @@ namespace rovecomm
     void RoveCommUDP::Close()
     {
         // Check if the socket is open
-        if (m_nUDPSocket != -1)
+        if (m_nUDPSocket != -1 && m_nUDPSocket != INVALID_SOCKET)
         {
             // Stop the thread
             RequestStop();

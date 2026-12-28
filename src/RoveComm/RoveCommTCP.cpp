@@ -196,9 +196,7 @@ namespace rovecomm
         // Acquire a write lock on the socket send mutex to protect the socket, which is shared between threads, but not thread-safe.
         std::unique_lock lkSocketSendLock(m_muSocketSendMutex);
         // Send the data
-        vData.data()
 #if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
-        ; // don't know my this needs to be here but it does. Marker Veit
         ssize_t siBytesSent = send(nClientSocket, reinterpret_cast<const char*>(stPacket.vData.data()), siDataSize, 0);
 #else
         ssize_t siBytesSent = send(nClientSocket, vData.data(), siDataSize, 0);

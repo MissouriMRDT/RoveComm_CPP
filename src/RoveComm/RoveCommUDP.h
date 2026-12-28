@@ -92,13 +92,14 @@ namespace rovecomm
             void RemoveCallback(const CallbackHandle& stHandle);
 
             // Private member variables
-            std::atomic_int m_nUDPSocket;
+            std::atomic<SOCKET> m_nUDPSocket;
             struct sockaddr_in m_saUDPServerAddr;
             using SubscriberInfo = std::pair<manifest::AddressEntry, int>;
             std::set<SubscriberInfo> m_seSubscribers;
             std::shared_mutex m_muCallbackMutex;
             std::mutex m_muSocketSendMutex;
             std::mutex m_muSocketReceiveMutex;
+            std::atomic<SOCKET> debugValue;
 
 #if defined(__ROVECOMM_TESTS_MODE__) && __ROVECOMM_TESTS_MODE__ == 1
         public:
