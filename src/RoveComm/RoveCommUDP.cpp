@@ -78,7 +78,12 @@ namespace rovecomm
     RoveCommUDP::RoveCommUDP()
     {
         // Initialize member variables.
-        m_nUDPSocket = INVALID_SOCKET;
+#if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
+        m_nUDPSocket = INVALID_SOCKET; // might be unnecessary change
+#else
+        m_nUDPSocket = -1; // old, elsed to avoid affecting Linux
+#endif
+
 
         // Set an IPS cap in the backend RoveComm thread.
         this->SetMainThreadIPSLimit(rovecomm::ROVECOMM_THREAD_MAX_IPS);
@@ -117,14 +122,18 @@ namespace rovecomm
         if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0)
         {
             std::cerr << "WSAStartup failed." << std::endl;
-            return 0;
+            return false;
         }
 #endif
 
         // Create a UDP socket
         m_nUDPSocket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-        debugValue = m_nUDPSocket.load();
-        if (m_nUDPSocket == INVALID_SOCKET || m_nUDPSocket == -1)
+#if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
+        if (m_nUDPSocket == INVALID_SOCKET) // might be unnecessary change
+#else
+        if (m_nUDPSocket == -1) // old, elsed to avoid affecting Linux
+#endif
+
         {
             perror("Failed to create UDP socket");
             return false;
@@ -219,12 +228,6 @@ namespace rovecomm
         // Get size of data not including the data not filled. (the null/zero data in RoveCommData)
         size_t siDataSize = ROVECOMM_PACKET_HEADER_SIZE + stPacket.GetDataSize();
 
-//#ifndef __ROVECOMM_WINDOWS_MODE__
-//#error "roveCommWindows false"
-//#endif
-//#ifdef __ROVECOMM_WINDOWS_MODE__
-//#error "roveCommWindows True"
-//#endif
 #if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
         // Setup the base UDP client address
         struct sockaddr_in saUDPClientAddr;
@@ -243,10 +246,8 @@ namespace rovecomm
             // Acquire a write lock on the socket send mutex to protect the socket, which is shared between threads, but not thread-safe.
             std::unique_lock lkSocketSendLock(m_muSocketSendMutex);
             // Send data.
-            WSASetLastError(0);
             if (sendto(m_nUDPSocket, reinterpret_cast<const char*>(vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr)) == -1)
             {
-                return GET_LAST_ERROR;
                 // Handle and print error message.
                 perror("Failed to send data to UDP client socket subscriber."); // this covers up WSA error codes
                 failed = true;
@@ -257,18 +258,7 @@ namespace rovecomm
             lkSocketSendLock.unlock();
             
         }
-
-        //// Send the packet to the specified IP address and port.
-        //if (stIPAddress != manifest::AddressEntry{0, 0, 0, 0} && nPort != 0)
-        //{
-        //    saUDPClientAddr.sin_port = htons(nPort);
-        //    saUDPClientAddr.sin_addr.s_addr =
-        //        htonl(stIPAddress.FIRST_OCTET << 24 | stIPAddress.SECOND_OCTET << 16 | stIPAddress.THIRD_OCTET << 8 | stIPAddress.FOURTH_OCTET);
-
-        //    // Acquire a write lock on the socket send mutex to protect the socket, which is shared between threads, but not thread-safe.
-        //    std::unique_lock lkSocketSendLock(m_muSocketSendMutex);
-        //    return sendto(m_nUDPSocket, reinterpret_cast<char*>(vData.data()), siDataSize, 0, (struct sockaddr*) &saUDPClientAddr, sizeof(saUDPClientAddr));
-        //}
+        // NOTE: cannot handle 0.0.0.0 IP address. I believe this used to result in sending to all subscribers. Might be best implemented to redirect to 127.0.0.1.
         
         return failed ? -2 : siBytesSent;
 #else
@@ -714,7 +704,11 @@ namespace rovecomm
     void RoveCommUDP::Close()
     {
         // Check if the socket is open
-        if (m_nUDPSocket != -1 && m_nUDPSocket != INVALID_SOCKET)
+#if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
+        if (m_nUDPSocket != INVALID_SOCKET) // might be unnecessary change
+#else
+        if (m_nUDPSocket != -1) // old, elsed to avoid affecting Linux
+#endif
         {
             // Stop the thread
             RequestStop();

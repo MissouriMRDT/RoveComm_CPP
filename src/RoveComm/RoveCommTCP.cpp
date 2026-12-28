@@ -12,8 +12,9 @@
 #include "RoveCommPacket.h"
 
 //marker veit
-#include <array>
-
+#if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
+#include <array> // on linux this is included by others, but not so on windows
+#endif
 
 #if defined(__ROVECOMM_WINDOWS_MODE__) && __ROVECOMM_WINDOWS_MODE__ == 1
 typedef SOCKET socket_t;
