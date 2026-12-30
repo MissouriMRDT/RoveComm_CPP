@@ -7,7 +7,7 @@
  *
  * @file RoveCommManifest.h
  * @author Missouri S&T - Mars Rover Design Team
- * @date 2026-12-22
+ * @date 2026-12-30
  *
  * @copyright Copyright Mars Rover Design Team 2026 - All Rights Reserved
  ******************************************************************************/
@@ -28,7 +28,7 @@ namespace manifest
      * @brief Enumeration of Data Types to be used in RoveComm
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     enum DataTypes
     {
@@ -47,7 +47,7 @@ namespace manifest
      * @brief Allows constraining templates to only RoveComm supported types
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     template<typename T>
     concept RoveCommType =
@@ -57,7 +57,7 @@ namespace manifest
      * @brief IP Address Object for RoveComm. Default is 0.0.0.0
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     struct AddressEntry
     {
@@ -100,7 +100,7 @@ namespace manifest
      * @brief Manifest Entry Object for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     struct ManifestEntry
     {
@@ -114,7 +114,7 @@ namespace manifest
      * @brief Board ID Enumeration for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     enum class BoardID
     {
@@ -137,7 +137,7 @@ namespace manifest
      * @brief Board Entry Object for RoveComm.
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     struct BoardEntry
     {
@@ -151,7 +151,7 @@ namespace manifest
      * @brief Bridge1 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Bridge1
     {
@@ -211,7 +211,7 @@ namespace manifest
      * @brief Bridge2 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Bridge2
     {
@@ -271,7 +271,7 @@ namespace manifest
      * @brief Core Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Core
     {
@@ -354,7 +354,7 @@ namespace manifest
      * @brief PMS Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace PMS
     {
@@ -407,7 +407,7 @@ namespace manifest
      * @brief Drive Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Drive
     {
@@ -514,7 +514,7 @@ namespace manifest
      * @brief SignalStack Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace SignalStack
     {
@@ -550,7 +550,7 @@ namespace manifest
      * @brief Arm Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Arm
     {
@@ -567,7 +567,7 @@ namespace manifest
             // [Speed] (-32768 - 32767) -> (-100% - 100%)
             constexpr ManifestEntry GRIPPERSPEED{8002, 1, DataTypes::INT16_T};
             // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
-            constexpr ManifestEntry JOINTTARGET{8003, 5, DataTypes::FLOAT_T};
+            constexpr ManifestEntry SETJOINTTARGET{8003, 5, DataTypes::FLOAT_T};
             // [J1, J2, J3, J4, J5] (in, deg, deg, deg, deg)
             constexpr ManifestEntry JOINTTARGETINCREMENT{8004, 5, DataTypes::FLOAT_T};
             // [X, Y, Z, Pitch, Roll] (in, in, in, deg, deg)
@@ -616,7 +616,7 @@ namespace manifest
      * @brief Science Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Science
     {
@@ -635,7 +635,7 @@ namespace manifest
             // [ScienceGantry, AugerGantry] (bitmask start calibration, LSB -> MSB)
             constexpr ManifestEntry CALIBRATEGANTRY{9003, 1, DataTypes::UINT8_T};
             // [Speed] (-32768 - 32767) -> (-100% - 100%)
-            constexpr ManifestEntry AUGERSPEED{9004, 1, DataTypes::INT16_T};
+            constexpr ManifestEntry SETAUGERSPEED{9004, 1, DataTypes::INT16_T};
             // [State] (Enum AFLEDState)
             constexpr ManifestEntry AUTOFLUORESCENCELED{9005, 1, DataTypes::UINT8_T};
             // [Servo1, Servo2] (0 - 255)
@@ -689,7 +689,7 @@ namespace manifest
      * @brief Autonomy Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Autonomy
     {
@@ -727,6 +727,8 @@ namespace manifest
             constexpr ManifestEntry DRIVECLAWAXIS{11012, 1, DataTypes::FLOAT_T};
             // [Motor Power] (-1.0 - 1.0)
             constexpr ManifestEntry DRIVECLAWENDEFFECTOR{11013, 1, DataTypes::FLOAT_T};
+            // Boot Autonomy binary
+            constexpr ManifestEntry BOOTAUTONOMY{11014, 1, DataTypes::UINT8_T};
         }
 
         // Telemetry
@@ -808,7 +810,7 @@ namespace manifest
      * @brief Camera1 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Camera1
     {
@@ -852,7 +854,7 @@ namespace manifest
      * @brief Camera2 Board IP Address, Commands, Telemetry, and Error Packet 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Camera2
     {
@@ -896,7 +898,7 @@ namespace manifest
      * @brief CameraServer Board IP Address, Commands, Telemetry, and Error 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace CameraServer
     {
@@ -941,7 +943,7 @@ namespace manifest
      * @brief RoveSoSimulator Board IP Address, Commands, Telemetry, and Error 
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace RoveSoSimulator
     {
@@ -967,7 +969,7 @@ namespace manifest
      * @brief RoveComm General Information
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace General
     {
@@ -982,7 +984,7 @@ namespace manifest
      * @brief RoveComm System Information
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace System
     {
@@ -998,7 +1000,7 @@ namespace manifest
      * @brief BoardEntry Map for Runtime Lookups
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     const std::vector<BoardEntry> BOARDS{
         {
@@ -1138,7 +1140,7 @@ namespace manifest
                 Arm::Commands::WATCHDOGMODE,
                 Arm::Commands::JOINTSPEED,
                 Arm::Commands::GRIPPERSPEED,
-                Arm::Commands::JOINTTARGET,
+                Arm::Commands::SETJOINTTARGET,
                 Arm::Commands::JOINTTARGETINCREMENT,
                 Arm::Commands::IKPOSITION,
                 Arm::Commands::IKPOSITIONINCREMENT,
@@ -1169,7 +1171,7 @@ namespace manifest
                 Science::Commands::GANTRYSPEED,
                 Science::Commands::LIMITSWITCHOVERRIDE,
                 Science::Commands::CALIBRATEGANTRY,
-                Science::Commands::AUGERSPEED,
+                Science::Commands::SETAUGERSPEED,
                 Science::Commands::AUTOFLUORESCENCELED,
                 Science::Commands::SOILDISTRIBUTIONSERVOPOSITION,
                 Science::Commands::CHEMICALWASHSERVOPOSITION,
@@ -1208,6 +1210,7 @@ namespace manifest
                 Autonomy::Commands::CLEAROBSTACLES,
                 Autonomy::Commands::DRIVECLAWAXIS,
                 Autonomy::Commands::DRIVECLAWENDEFFECTOR,
+                Autonomy::Commands::BOOTAUTONOMY,
             },
             {
                 Autonomy::Telemetry::CURRENTSTATE,
@@ -1293,7 +1296,7 @@ namespace manifest
      * @brief RoveComm Helper Functions
      *
      * @author Missouri S&T - Mars Rover Design Team
-     * @date 2026-12-22
+     * @date 2026-12-30
      ******************************************************************************/
     namespace Helpers
     {
